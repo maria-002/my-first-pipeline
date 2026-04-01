@@ -1,0 +1,35 @@
+name: .NET CI Pipeline
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    name: Сборка и тестирование
+    runs-on: ubuntu-latest
+
+    steps:
+      # Шаг 1: Получаем код из репозитория
+      - name: Загружаем код
+        uses: actions/checkout@v4
+
+      # Шаг 2: Устанавливаем .NET 8
+      - name: Устанавливаем .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.x'
+
+      # Шаг 3: Восстанавливаем зависимости
+      - name: Восстанавливаем пакеты
+        run: dotnet restore
+
+      # Шаг 4: Собираем проект
+      - name: Собираем проект
+        run: dotnet build --configuration Release --no-restore
+
+      # Шаг 5: Запускаем тесты
+      - name: Запускаем тесты
+        run: dotnet test --configuration Release --no-build --verbosity normal
